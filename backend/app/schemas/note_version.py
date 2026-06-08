@@ -1,7 +1,7 @@
 # backend/app/schemas/note_version.py
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 # Shared properties for all versions (Base)
@@ -22,8 +22,7 @@ class NoteVersionInDBBase(NoteVersionBase):
     id: int
     version_timestamp: datetime
 
-    class Config:
-        from_attributes = True  # Formerly orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Main schema for returning a version via API (if needed later)

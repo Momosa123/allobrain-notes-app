@@ -17,9 +17,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'AlloNote',
+  title: 'AlloNotes',
   description:
-    'AlloNote is a note-taking app that allows you to create and edit notes using voice.',
+    'Application full-stack de prise de notes avec historique de versions, comparaison et restauration.',
 };
 
 /**
@@ -34,7 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="fr">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >

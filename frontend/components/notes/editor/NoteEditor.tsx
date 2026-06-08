@@ -1,6 +1,5 @@
 import React from 'react';
 
-import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 
 interface NoteEditorProps {
@@ -24,15 +23,16 @@ export default function NoteEditor({
   onContentChange,
 }: NoteEditorProps) {
   return (
-    <div className="mt-24 ml-36 flex h-full flex-col space-y-4 p-6">
+    <div className="mx-auto flex h-full w-full max-w-4xl flex-col gap-4 px-4 py-8 sm:px-6 md:py-14 lg:px-8">
       {/* Title Input */}
-      <Input
+      <Textarea
         placeholder="Sans titre"
         value={title}
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+        onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
           onTitleChange(e.target.value)
         }
-        className="border-none text-5xl font-bold shadow-none focus-visible:ring-0"
+        rows={2}
+        className="min-h-20 resize-none border-none px-0 text-3xl leading-tight font-bold shadow-none focus-visible:ring-0 sm:text-4xl"
         aria-label="Note Title"
       />
       {/* Content Textarea */}
@@ -42,7 +42,7 @@ export default function NoteEditor({
         onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
           onContentChange(e.target.value)
         }
-        className="flex-1 resize-none border-none text-2xl shadow-none focus-visible:ring-0"
+        className="min-h-80 flex-1 resize-none border-none px-0 text-base leading-7 shadow-none focus-visible:ring-0 sm:text-lg"
         aria-label="Note Content"
       />
     </div>

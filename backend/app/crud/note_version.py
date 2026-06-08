@@ -54,6 +54,8 @@ def restore_note_version(db: Session, version_id: int) -> Optional[models.Note]:
 
     #  Get the original note
     original_note = crud.get_note(db=db, note_id=target_version.note_id)
+    if not original_note:
+        return None
 
     # Create a new version of the *current* state before overwriting
     current_state_version = models.NoteVersion(

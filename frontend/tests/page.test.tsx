@@ -17,7 +17,7 @@ import { setupServer } from 'msw/node';
 import userEvent from '@testing-library/user-event';
 
 import Home from '../app/page'; // Import component to test
-import { Note } from '@/lib/api'; // Need Note type for mock
+import { Note } from '@/lib/types/noteTypes'; // Need Note type for mock
 
 // --- Configuration MSW ---
 // Define handlers (interceptors) for our API requests
@@ -95,19 +95,17 @@ describe('Home Page', () => {
         screen.getByRole('heading', { name: /allonotes/i, level: 1 })
       ).toBeInTheDocument();
 
-      // Verify that the placeholder message "Select a note..." is present
       expect(
-        screen.getByText(/select a note to view or edit/i)
+        screen.getByText(/sélectionnez une note pour la voir ou la modifier/i)
       ).toBeInTheDocument();
 
-      // Also verify that the message "No notes found" is in the sidebar
-      expect(screen.getByText(/no notes found/i)).toBeInTheDocument();
+      expect(screen.getByText(/pas de notes trouvées/i)).toBeInTheDocument();
 
       //Verify that the spinner is not present in the same check
       expect(screen.queryByLabelText(/loading/i)).not.toBeInTheDocument();
     });
 
-    expect(screen.queryByText(/error fetching notes/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/erreur/i)).not.toBeInTheDocument();
   });
 
   it('should render the notes list when notes are fetched', async () => {
@@ -135,18 +133,19 @@ describe('Home Page', () => {
     expect(screen.getByText(mockNotes[1].title)).toBeInTheDocument();
 
     // Verify that the message "No notes found" is not present
-    expect(screen.queryByText(/no notes found/i)).not.toBeInTheDocument();
-
-    // The message "Select a note..." should always be present because nothing is selected
     expect(
-      screen.getByText(/select a note to view or edit/i)
+      screen.queryByText(/pas de notes trouvées/i)
+    ).not.toBeInTheDocument();
+
+    expect(
+      screen.getByText(/sélectionnez une note pour la voir ou la modifier/i)
     ).toBeInTheDocument();
 
     // Verify that the spinner is not present
     expect(screen.queryByLabelText(/loading/i)).not.toBeInTheDocument();
 
     // Verify that there is no error
-    expect(screen.queryByText(/error fetching notes/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/erreur/i)).not.toBeInTheDocument();
   });
 
   // --- Test: Selection ---
@@ -164,7 +163,10 @@ describe('Home Page', () => {
     renderHomePage();
 
     // 2. Action: Wait for the first note to be visible and click on it
-    const firstNoteItem = await screen.findByText(mockNotes[0].title);
+    const firstNoteItem = await screen.findByRole('heading', {
+      name: mockNotes[0].title,
+      level: 3,
+    });
     await user.click(firstNoteItem);
 
     // 3. Assertion: Wait for the editor to display the selected note's content
@@ -205,7 +207,10 @@ describe('Home Page', () => {
     renderHomePage();
 
     // 2. Action: Select the first note
-    const firstNoteItem = await screen.findByText(mockNotes[0].title);
+    const firstNoteItem = await screen.findByRole('heading', {
+      name: mockNotes[0].title,
+      level: 3,
+    });
     await user.click(firstNoteItem);
 
     // 3. Action: Edit title and content
@@ -222,7 +227,9 @@ describe('Home Page', () => {
     await user.type(contentTextarea, updatedNoteData.content);
 
     // 4. Assertion: Verify Save button is enabled
-    const saveButton = screen.getByRole('button', { name: /save changes/i });
+    const saveButton = screen.getByRole('button', {
+      name: /enregistrer les modifications/i,
+    });
     expect(saveButton).not.toBeDisabled();
 
     // 5. Action: Click Save button
@@ -274,7 +281,7 @@ describe('Home Page', () => {
 
     // 3. Action: Find and click the "New Note" button
     const newNoteButton = await screen.findByRole('button', {
-      name: /new note/i,
+      name: /nouvelle note/i,
     });
     await user.click(newNoteButton);
 
@@ -304,6 +311,7 @@ describe('Home Page', () => {
     // 1. Setup: Mock GET to return notes and mock DELETE for the specific note
     const noteToDelete = mockNotes[0];
     let currentNotes = [...mockNotes]; // Mutable list for GET simulation
+    let deleteRequestCount = 0;
 
     server.use(
       rest.get('*/api/v1/notes/', (req, res, ctx) => {
@@ -312,6 +320,7 @@ describe('Home Page', () => {
       }),
       rest.delete(`*/api/v1/notes/${noteToDelete.id}`, (req, res, ctx) => {
         console.log(`MSW: Intercepted DELETE /api/v1/notes/${noteToDelete.id}`);
+        deleteRequestCount += 1;
         currentNotes = currentNotes.filter(
           (note) => note.id !== noteToDelete.id
         );
@@ -328,18 +337,26 @@ describe('Home Page', () => {
     renderHomePage();
 
     // 2. Action: Select the note to delete
-    const noteItemToDelete = await screen.findByText(noteToDelete.title);
+    const noteItemToDelete = await screen.findByRole('heading', {
+      name: noteToDelete.title,
+      level: 3,
+    });
     await user.click(noteItemToDelete);
 
     // Ensure editor is populated before trying to delete
     await screen.findByRole('textbox', { name: /note title/i });
 
     // 3. Action: Find and click the delete button
-    const deleteButton = screen.getByRole('button', { name: /delete note/i });
+    const deleteButton = screen.getByRole('button', {
+      name: /supprimer la note/i,
+    });
     await user.click(deleteButton);
 
     // 4. Assertion: Check if window.confirm was called
     expect(confirmSpy).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(deleteRequestCount).toBe(1);
+    });
 
     // 5. Assertion: Wait for the note title to disappear from the sidebar
     await waitFor(() => {
@@ -348,7 +365,7 @@ describe('Home Page', () => {
 
     // 6. Assertion: Verify the editor is now showing the placeholder
     expect(
-      screen.getByText(/select a note to view or edit/i)
+      screen.getByText(/sélectionnez une note pour la voir ou la modifier/i)
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('textbox', { name: /note title/i })

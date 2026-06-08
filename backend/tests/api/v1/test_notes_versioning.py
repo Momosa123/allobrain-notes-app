@@ -179,12 +179,9 @@ def test_delete_note_cascades_to_versions(db_session: Session, client: TestClien
     response_get_note = client.get(f"/api/v1/notes/{note_id}")
     assert response_get_note.status_code == 404
 
-    # 6. Assert getting versions for the deleted note returns an empty list
+    # 6. Assert getting versions for the deleted note returns 404
     response_get_versions_after = client.get(f"/api/v1/notes/{note_id}/versions/")
-    assert (
-        response_get_versions_after.status_code == 200
-    )  # Endpoint doesn't check parent note
-    assert response_get_versions_after.json() == []
+    assert response_get_versions_after.status_code == 404
 
     # 7. Try to query the version directly from DB - Assert it's gone
 

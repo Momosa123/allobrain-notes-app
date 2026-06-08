@@ -89,8 +89,6 @@ export function useNoteManager() {
   const deleteNote = useCallback(
     (id: number) => {
       deleteMutation.mutate(id);
-
-      deleteMutation.mutate(id);
     },
     [deleteMutation]
   );

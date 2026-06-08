@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import axios from 'axios'; // Import axios
 // Import types and schemas from the new file
 import {
@@ -141,8 +140,7 @@ export const updateNote = async ({
   // Optional client-side validation before sending (good practice)
   try {
     NoteUpdateSchema.parse(payload); // Check that the payload has the correct structure
-  } catch (error) {
-    console.error('Invalid update payload:', error);
+  } catch {
     // We throw an error to stop the update
     throw new Error('Invalid data provided for update.');
   }
@@ -154,7 +152,6 @@ export const updateNote = async ({
     // We also validate the response with NoteSchema to be sure
     return NoteSchema.parse(response.data);
   } catch (error) {
-    console.error(`Failed to update note ${id}:`, error);
     if (axios.isAxiosError(error) && error.response) {
       if (error.response.status === 404) {
         throw new Error(`Note with ID ${id} not found.`);
@@ -163,6 +160,9 @@ export const updateNote = async ({
       throw new Error(
         `Failed to update note: ${error.response.statusText || 'Server error'}`
       );
+    }
+    if (error instanceof Error) {
+      throw error;
     }
     // Network error or other
     throw new Error('Failed to update note. Please check your connection.');
@@ -189,7 +189,6 @@ export const getNoteVersions = async (
     // Assuming backend sends data matching NoteVersion interface
     return response.data as NoteVersion[];
   } catch (error) {
-    console.error(`Failed to fetch versions for note ${noteId}:`, error);
     if (axios.isAxiosError(error)) {
       throw new Error(
         `Failed to fetch versions: ${error.response?.statusText || error.message} (${error.response?.status ?? 'Network Error'})`
@@ -219,7 +218,6 @@ export const restoreNoteVersion = async ({
     const response = await apiClient.post(
       `/api/v1/notes/${noteId}/versions/${versionId}/restore/`
     );
-    console.log('Restore response:', response.data);
     // Validate response using NoteSchema
     const validationResult = NoteSchema.safeParse(response.data);
     if (!validationResult.success) {
@@ -229,10 +227,6 @@ export const restoreNoteVersion = async ({
     }
     return validationResult.data;
   } catch (error) {
-    console.error(
-      `Failed to restore version ${versionId} for note ${noteId}:`,
-      error
-    );
     if (axios.isAxiosError(error)) {
       if (error.response?.status === 404) {
         throw new Error(`Version or Note not found.`);

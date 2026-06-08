@@ -38,10 +38,12 @@ export default function NoteSidebar({
   );
 
   return (
-    <ScrollArea className="radix-scroll-area-viewport-fix flex-1 bg-gray-100">
-      <h1 className="p-4 text-4xl font-semibold text-blue-500">AlloNotes</h1>
+    <ScrollArea className="radix-scroll-area-viewport-fix min-h-0 flex-1 bg-gray-100 dark:bg-gray-900">
+      <h1 className="px-4 pt-4 pb-2 text-2xl font-semibold text-blue-600 md:text-3xl">
+        AlloNotes
+      </h1>
 
-      <div className="space-y-2 p-4">
+      <div className="space-y-2 p-3 md:p-4">
         {sortedNotes && sortedNotes.length > 0
           ? sortedNotes.map((note) => (
               <NoteListItem

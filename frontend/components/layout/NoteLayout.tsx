@@ -18,19 +18,19 @@ export default function NoteLayout({
   diffDialog,
 }: NoteLayoutProps) {
   return (
-    <main className="flex h-screen overflow-hidden">
+    <main className="flex h-dvh flex-col overflow-hidden bg-white text-gray-950 md:flex-row dark:bg-gray-950 dark:text-gray-50">
       {/* Sidebar */}
-      <div className="flex w-1/5 flex-col border-r border-gray-200 dark:border-gray-700">
+      <div className="flex max-h-64 shrink-0 flex-col border-b border-gray-200 md:max-h-none md:w-72 md:border-r md:border-b-0 dark:border-gray-700">
         {/* We display the sidebar passed as a prop positionned on the left */}
         {sidebar}
       </div>
 
       {/* Editor Area (Action Bar + Content) */}
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col">
         {/* We display the action bar passed as a prop positionned on the top of the editor area */}
         {actionBar}
         {/* We display the editor passed as a prop positionned on the bottom of the editor area */}
-        <div className="flex-1 overflow-y-auto p-6">{editor}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto">{editor}</div>
       </div>
 
       {/* We display the history panel, preview dialog and diff dialog

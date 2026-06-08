@@ -55,7 +55,7 @@ export default function NoteActionBar({
 
   return (
     <TooltipProvider delayDuration={100}>
-      <div className="flex h-[57px] items-center justify-end space-x-2 bg-white px-6 dark:border-gray-800 dark:bg-gray-950">
+      <div className="flex h-14 shrink-0 items-center justify-end gap-2 border-b border-gray-100 bg-white px-3 sm:px-6 dark:border-gray-800 dark:bg-gray-950">
         <IconButton
           icon={Pencil}
           tooltipContent="Nouvelle note"

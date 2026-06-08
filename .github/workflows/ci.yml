@@ -51,8 +51,8 @@ jobs:
       - name: Build Frontend Application
         run: pnpm run build
 
-      # - name: Run Frontend Tests
-      #   run: pnpm test
+      - name: Run Frontend Tests
+        run: pnpm test -- --run
 
   # --- Backend Checks Job ---
   backend-checks:
@@ -77,10 +77,10 @@ jobs:
       - name: Install Backend Dev Dependencies
         run: pip install -r requirements-dev.txt # Install ALL deps for checking
 
-      - name: Check Backend Code Formatting (Black) ⚫
+      - name: Check Backend Code Formatting (Black)
         run: black --check --diff .
 
-      - name: Check Backend Import Sorting (isort)  сортировка
+      - name: Check Backend Import Sorting (isort)
         run: isort --check-only --diff .
 
       - name: Lint Backend Code (Flake8)

@@ -1,6 +1,10 @@
 # AlloNotes - Application de Prise de Notes Versionnée
 
+[![CI Pipeline](https://github.com/Momosa123/allobrain-notes-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Momosa123/allobrain-notes-app/actions/workflows/ci.yml)
+
 [AlloNotes Demo](https://bit.ly/4jnumZS)
+
+AlloNotes est un projet full-stack construit pour démontrer une architecture produit complète : API REST FastAPI, frontend Next.js, versioning de données, comparaison de versions, restauration, tests et conteneurisation Docker.
 
 ## Sommaire
 
@@ -9,6 +13,7 @@
 - [Stack Technique](#stack-technique)
 - [Prérequis](#prérequis)
 - [Installation et Lancement (via Docker)](#installation-et-lancement-via-docker)
+- [Développement Local](#développement-local)
 - [Structure du Projet](#structure-du-projet)
 - [Choix Techniques et Justifications](#choix-techniques-et-justifications)
 - [Pistes d'Amélioration Possibles](#pistes-damélioration-possibles)
@@ -77,6 +82,54 @@ AlloNotes est une application web full-stack (React + FastAPI) inspirée de Noti
 
 4.  **Arrêter l'application :**
     - Retournez dans le terminal où `docker-compose up` s'exécute et appuyez sur `Ctrl + C`.
+
+---
+
+## Développement Local
+
+### Backend
+
+```bash
+cd backend
+cp .env.example .env
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+alembic upgrade head
+uvicorn main:app --reload
+```
+
+API disponible sur `http://127.0.0.1:8000`.
+Documentation Swagger disponible sur `http://127.0.0.1:8000/docs`.
+
+### Frontend
+
+```bash
+cd frontend
+cp .env.local.example .env.local
+pnpm install
+pnpm dev
+```
+
+Application disponible sur `http://localhost:3000`.
+
+### Vérifications Qualité
+
+```bash
+# Backend
+cd backend
+black --check .
+isort --check-only .
+flake8 .
+pytest
+
+# Frontend
+cd frontend
+pnpm lint
+pnpm run format:check
+pnpm test -- --run
+pnpm build
+```
 
 ---
 
@@ -183,7 +236,7 @@ L'utilisation de ces outils garantit une meilleure qualité de code, réduit les
 
   - **Backend :** Les tests (situés dans `backend/tests/`, utilisant Pytest et TestClient) vérifient le comportement des endpoints API principaux (CRUD des notes, versioning), assurant leur bon fonctionnement avec la logique métier et la base de données de test.
 
-  - **Frontend :** Le test (`frontend/tests/page.test.tsx`, utilisant Jest et React Testing Library) couvre le rendu et les interactions de base de certains composants de la page principale, garantissant l'intégration correcte des différents éléments de l'UI et des hooks associés (avec API mockée).
+  - **Frontend :** Le test (`frontend/tests/page.test.tsx`, utilisant Vitest, React Testing Library et MSW) couvre le rendu et les interactions de base de la page principale, garantissant l'intégration correcte des différents éléments de l'UI et des hooks associés (avec API mockée).
 
 - Ces tests aident à prévenir les régressions et à garantir la fiabilité des fonctionnalités développées.
 

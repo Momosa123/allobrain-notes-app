@@ -45,7 +45,7 @@ def read_note_endpoint(note_id: int, db: Session = Depends(get_db)):
     db_note = crud.get_note(db=db, note_id=note_id)
     if db_note is None:
         # Raise HTTP exception if no note is found
-        raise HTTPException(status_code=404, detail="Note not found on update")
+        raise HTTPException(status_code=404, detail="Note not found")
     return db_note
 
 
@@ -73,7 +73,7 @@ def delete_note_endpoint(note_id: int, db: Session = Depends(get_db)):
     """
     deleted_note = crud.delete_note(db, note_id=note_id)
     if deleted_note is None:
-        raise HTTPException(status_code=404, detail="Note not found on delete")
+        raise HTTPException(status_code=404, detail="Note not found")
     return None
 
 
@@ -87,6 +87,8 @@ def read_note_versions_endpoint(
     Takes path parameter note_id and query parameters skip and limit.
     Returns a list of note versions (schema NoteVersion).
     """
+    if crud.get_note(db=db, note_id=note_id) is None:
+        raise HTTPException(status_code=404, detail="Note not found")
 
     versions = crud.get_note_versions(db=db, note_id=note_id, skip=skip, limit=limit)
 
